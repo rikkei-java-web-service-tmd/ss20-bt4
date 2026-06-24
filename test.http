@@ -1,0 +1,48 @@
+### Đăng nhập (Lấy Token)
+POST http://localhost:8080/api/elearning/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "password123"
+}
+
+> {%
+    client.global.set("auth_token", response.body.accessToken);
+    client.global.set("refresh_token", response.body.refreshToken);
+%}
+
+###
+
+### Xem tiến độ học tập (Stream API)
+GET http://localhost:8080/api/elearning/study/my-progress
+Authorization: Bearer {{auth_token}}
+
+###
+
+### Nhận chứng chỉ (OpenFeign)
+# courseId = 1
+POST http://localhost:8080/api/elearning/study/1/claim-certificate
+Authorization: Bearer {{auth_token}}
+
+###
+
+### Đăng xuất
+POST http://localhost:8080/api/elearning/auth/logout
+Authorization: Bearer {{auth_token}}
+
+###
+
+### Gọi API nhận chứng chỉ sau khi đăng xuất (Sẽ bị 401 do Filter chặn)
+POST http://localhost:8080/api/elearning/study/1/claim-certificate
+Authorization: Bearer {{auth_token}}
+
+###
+
+### Refresh Token
+POST http://localhost:8080/api/elearning/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refresh_token}}"
+}
